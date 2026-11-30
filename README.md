@@ -34,6 +34,8 @@ OWASP が発行した生成 AI セキュリティに関するホワイト ペー
   - 日本語訳は、[ai-security-verification-standard](https://github.com/dsk-imgw/owasp-genai-security-ja/tree/main/ai-security-verification-standard) ディレクトリ配下
 - **(16) GenAI Red Teaming Manual v1.0** [👉️原典](https://genai.owasp.org/resource/genai-red-teaming-manual-version-1-0/) ... 生成 AI レッド チーミング マニュアル v1.0
   - 日本語訳は、[genai-red-teaming-manual](https://github.com/dsk-imgw/owasp-genai-security-ja/tree/main/genai-red-teaming-manual) ディレクトリ配下
+- **(17) LLM Exploit Generation Phase 2** [👉️原典](https://genai.owasp.org/resource/llm-exploit-generation-guide-2-0/) ... 実環境のサイバーセキュリティ検証ターゲットに対して「人間が誘導する LLM」と「自律型 AI エージェント」を比較し、攻撃支援の実態と防御・検知の知見をまとめたガイド。
+  - 日本語訳は、[llm-exploit-generation-phase2](https://github.com/dsk-imgw/owasp-genai-security-ja/tree/main/llm-exploit-generation-phase2) ディレクトリ配下
 
 ## 上記以外で気になっているプロジェクト（OWASP 以外も含む）
 
