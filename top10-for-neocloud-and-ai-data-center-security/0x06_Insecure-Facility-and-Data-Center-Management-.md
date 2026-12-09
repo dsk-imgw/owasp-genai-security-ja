@@ -4,19 +4,19 @@
 |---|---|---|---|
 | **高（High）** | 低（Low） | 高（High） | 非常に高（Very High） |
 
-## Definition
+## 定義
 
-This category covers weaknesses in the software platforms that run the physical data center, including the systems that control cooling, power, and physical access. These include BMS for cooling and environmental controls, EPMS for electrical equipment, and DCIM for rack and asset tracking. Compromise of these systems can disrupt training and inference workloads, corrupt in-flight checkpoints, expose detailed maps of high-value assets, and bypass physical security without directly compromising a workload. Physical security itself is out of scope.
+このカテゴリでは、冷却、電力、物理アクセスを制御するシステムなど、物理データセンターを運用するソフトウェア プラットフォームの脆弱性を対象としています。これには、冷却および環境制御のための BMS、電気機器のための EPMS、ラックおよび資産追跡のための DCIM が含まれます。これらのシステムが侵害されると、学習および推論ワークロードが中断され、実行中のチェックポイントが破損し、高価値資産の詳細マップが漏洩し、ワークロードに直接的な影響を与えることなく物理セキュリティが回避される可能性があります。物理セキュリティ自体は対象外です。
 
-## Description
+## 解説
 
-AI data centers depend on facility infrastructure that is often invisible to security teams focused on servers, networks, and cloud control planes. BMS platforms control chilled water loops, CRAH and CRAC units, and cooling systems for high-density GPU racks. EPMS platforms monitor and sometimes control switchgear, UPS units, generators, and branch-circuit power distribution. DCIM platforms aggregate telemetry, track rack and asset location, and support capacity planning. Networked physical access control systems, such as access management servers and door controllers, govern entry to buildings, data halls, cages, rows, or maintenance areas.
+AI データセンターは、サーバー、ネットワーク、クラウド制御プレーンに注力するセキュリティ チームからは見えにくい施設インフラストラクチャに依存しています。BMS プラットフォームは、冷水ループ、CRAH および CRAC ユニット、高密度 GPU ラックの冷却システムを制御します。EPMS プラットフォームは、スイッチギア、UPS ユニット、発電機、分岐回路の配電を監視し、場合によっては制御します。DCIM プラットフォームは、テレメトリを集約し、ラックと資産の位置を追跡し、キャパシティ プランニングをサポートします。アクセス管理サーバーやドア コントローラーなどのネットワーク接続された物理アクセス制御システムは、建物、データホール、ケージ、列、またはメンテナンス エリアへの入退室を管理します。
 
-These systems matter more for AI infrastructure than conventional compute because GPU clusters operate closer to thermal and power limits than traditional server fleets. Modern GPU racks can draw 50 to 130 kW or more, well above the 5 to 15 kW common in earlier generations. A facility-side disruption to cooling or power can stop a multi-day training run, corrupt checkpoints across many nodes, or force emergency shutdown of an entire hall.
+これらのシステムは、従来のコンピューティングよりも AI インフラストラクチャにとって重要です。なぜなら、GPU クラスターは従来のサーバー群よりも熱と電力の限界に近い状態で動作するからです。最新の GPU ラックは 50～130 kW 以上を消費することがあり、これは以前の世代の一般的な 5～15 kW をはるかに上回ります。施設側の冷却または電力供給の障害は、数日間にわたる学習実行の中断、多数のノードにわたるチェックポイントの破損、またはホール全体の緊急シャットダウンにつながる可能性があります。
 
-Facility systems are often less hardened than server-side infrastructure. Legacy OT protocols such as BACnet, Modbus, and SNMPv1 are still common and may lack authentication or encryption by default. Vendor and integrator remote access can be broad or long-lived, and patch cycles are often slower than for IT systems. Exposure is highest in legacy installations, default configurations, abandoned or unpatched products, broad vendor-access setups, and environments where facility and IT security are not jointly owned or verified.
+施設システムは、サーバー側のインフラストラクチャに比べてセキュリティ対策が不十分な場合が多いです。BACnet、Modbus、SNMPv1 といった従来の OT プロトコルは依然として広く使われており、デフォルトでは認証や暗号化が実装されていない可能性があります。ベンダーやインテグレーターによるリモート アクセスは広範囲に及ぶ場合や長期間にわたる場合があり、パッチ適用サイクルも IT システムに比べて遅いことが多いです。レガシー システム、デフォルト設定、放置またはパッチ未適用の製品、ベンダーによる広範なアクセス設定、そして施設セキュリティと IT セキュリティが共同所有または検証されていない環境において、脆弱性のリスクは最も高くなります。
 
-## Impact and Failure Modes
+## 影響および障害モード
 
 ### Legacy building-control protocols with no built-in security
 

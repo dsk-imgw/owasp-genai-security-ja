@@ -45,59 +45,48 @@ Kubernetes 名前空間は、それ自体では強力なテナント分離を提
 
 Whispering Pixels や NVBleed などの研究では、特定の条件下で、GPU 状態、メモリ動作、およびマルチ GPU インターコネクトのアクティビティが実行コンテキスト間で情報を漏洩する可能性があることが示されています。これらは日常的な本番環境での攻撃ではなく、研究結果ですが、相互に信頼できないワークロードが GPU またはインターコネクトを共有する場合には、依然として未解決の問題です。
 
-## Prevention and Mitigation Strategies
+## 予防および軽減戦略
 
-### For neocloud providers and data center operators
+### ネオクラウド プロバイダーおよびデータセンター事業者向け
 
-1. **Harden GPU runtime boundaries:** Keep GPU drivers, NVIDIA Container Toolkit, device plugins, and container runtimes patched. Restrict privileged containers, hostPath mounts, broad device access, unsafe container hooks, and unnecessary access to accelerator interfaces. Treat GPU runtime integration as part of the tenant-isolation boundary, not as a trusted implementation detail.
+1. **GPU ランタイム境界の堅牢化:** GPU ドライバ、NVIDIA Container Toolkit、デバイス プラグイン、およびコンテナ ランタイムを常に最新の状態にパッチ適用します。特権コンテナ、ホスト パスのマウント、広範なデバイス アクセス、安全でないコンテナ フック、およびアクセラレータ インターフェースへの不要なアクセスを制限します。GPU ランタイムの統合は、信頼できる実装の詳細ではなく、テナント分離境界の一部として扱います。
+2. **ベアメタル再割り当てのセキュリティ境界としての取り扱い:** ベアメタル GPU サーバーを別のテナントに再割り当てする前に、オペレーティング システムだけでなく、スタック全体をリセットして再検証します。これには、GPU およびデバイスの状態、MIG 構成、ローカル ストレージ、キャッシュされたアーティファクト、オーケストレーション メタデータ、ホスト識別子、資格情報、およびテナント固有のログが含まれ、ファームウェアとドライバの状態が以前のテナントから継承されたものではなく、既知の正常な状態であることを確認する必要があります。
+3. **高リスク ワークロードのテナント モデルによる分離:** コンテナ、Kubernetes 名前空間、vGPU、MIG、専用 GPU、専用ホスト、専用ベアメタル クラスタを同等の分離モデルとして扱ってはなりません。信頼できないテナント、機密性の高い学習ワークロード、規制対象データ、または共同テナントを必要としない顧客に対しては、より強力な境界を設定します。
+4. **オーケストレーション境界の堅牢化:** テナントごとの名前空間、最小権限のサービス アカウント、強力な RBAC、アクセス制御、必要に応じて専用のランタイム クラス、および高信頼ワークロードと低信頼ワークロード用の別々のノード プールを使用します。分離モデルが明示的に見直されていない限り、テナント間でサービス アカウント、ランタイム権限、デバイス プラグイン、または管理コンポーネントを共有してはなりません。
+5. **サービス探索と DNS 境界の保護:** DNS 逆引き、共有 DNS ゾーン、Kubernetes サービス探索、または予測可能な命名規則を通じて、テナントが、他のテナントのサービス、レコード、ホスト名、内部アーキテクチャ、またはインフラストラクチャ メタデータを列挙できないようにします。テナント間の DNS 可視性を制限し、共有レコードにテナントを識別する名前を含めないようにし、通常のテナントの立場からサービス探索の公開をテストします。
+6. **共有モデル ロード パスの分離:** モデル ローダー、推論サービス、ノートブック ランタイム、およびアーティファクト処理パイプラインは、顧客提供のファイルを処理する際には、テナント境界コンポーネントとして扱います。ロードパスがサンドボックス化され分離されていない限り、信頼できないモデル、チェックポイント、またはシリアル化されたアーティファクトを共有サービスまたは高権限サービス内にロードしてはなりません。
+7. **高機密ワークロード向けへのより強力な分離およびアテステーション オプションの提供:** プラットフォームがサポートしている場合は、ホスト、ハイパーバイザー、またはプロバイダー管理層からのより強力な保護を必要とする顧客向けに、専用ホスト、専用クラスター、またはハードウェア ベースの機密コンピューティング/TEE ベースの分離とリモート アテステーションを提供します。H100/H200 上の NVIDIA GPU 機密コンピューティングなどの機能が利用可能かどうか、それらが何を保護するのか、何が信頼できるままなのか、ワークロード実行前に顧客が検証できる証拠は何かを明確に文書化します。
+8. **GPU 仮想化スタックのパッチ適用:** vGPU、MIG、またはその他の GPU 共有構成において、ホスト側の GPU 管理コンポーネント、ドライバ、およびデバイス プラグインに迅速にパッチを適用します（例: CVE-2024-0099）。
+9. **コンテキスト間リークのリスクの低減:** GPU、MIG スライス、vGPU、またはベアメタル ノードを別のテナントに再割り当てする前に、VRAM を含む GPU メモリ、GPU コンテキスト、ランタイム状態、MIG または vGPU 構成、およびその他の残存アクセラレータ状態をクリアまたは再初期化します。低レベルの診断、プロファイリング、およびデバッグ インターフェースは、必要かつテナントに安全にスコープ設定されている場合を除き、使用を制限します。
+10. **共有 RDMA およびインターコネクト リソースの乱用の抑制:** ファブリックの使用率、輻輳、エラー カウンター、パケット ドロップ、異常な帯域幅パターン、および同期遅延を監視します。ファブリック パーティショニング、可能な場合はテナント レベルの制限、輻輳監視、および高感度ワークロードの分離を活用します。分散型 AI 環境においては、RDMA、NIC、および相互接続リソースをテナント境界の一部として扱います。
 
-2. **Treat bare-metal reassignment as a security boundary:** Before a bare-metal GPU server is reassigned to another tenant, reset and revalidate the full stack - not only the operating system. This includes GPU and device state, MIG configuration, local storage, cached artifacts, orchestration metadata, host identifiers, credentials, and tenant-specific logs, and includes confirming firmware and driver state is known-good rather than inherited from the prior tenant.
+### プロバイダーを評価中の顧客向け
 
-3. **Separate high-risk workloads by tenancy model:** Do not treat containers, Kubernetes namespaces, vGPU, MIG, dedicated GPUs, dedicated hosts, and dedicated bare-metal clusters as equivalent isolation models. Use stronger boundaries for untrusted tenants, sensitive training workloads, regulated data, or customers requiring no co-tenancy.
+確認できる範囲は、提供されるサービスによって異なります。専用ノードまたはベアメタル ノードでは、割り当てられた状態を検査できます。MIG、vGPU、または部分的なサービスでは、確認できる範囲が限られ、プロバイダーに依存することになります。
 
-4. **Harden orchestration boundaries:** Use per-tenant namespaces, least-privilege service accounts, strong RBAC, admission controls, dedicated runtime classes where appropriate, and separate node pools for higher-trust and lower-trust workloads. Avoid sharing service accounts, runtime permissions, device plugins, or management components across tenants unless the isolation model has been explicitly reviewed.
+1. **GPU 受領時におけるクリーンな状態であることの確認:** リース開始時に、nvidia-smi などのツールを使用して、予期しないGPU プロセス、計算コンテキスト、または説明のつかないメモリ使用量が存在しないことを確認します。一部のメモリはドライバーまたはプラットフォームによって予約されている場合があるため、これは安全なスクラビングの証明ではなく、健全性チェックです。共有 GPU では、自分の作業以外のプロセスやコンテキストが表示される場合は、警告信号です。MIG インスタンス、vGPU、または VM では、割り当てられたリソースと境界のみが表示されるはずです。
+2. **ローカル スクラッチ ストレージとキャッシュに残留データがないかの確認:** ノードに接続されているローカル NVMe または SSD スクラッチ ディスク、および一般的なキャッシュ場所を検査し、以前のテナントから残されたデータセット、チェックポイント、ログ、コンテナ、資格情報、またはモデル ファイルがないか確認します。このようなデータが見つかった場合は、テナントのリセットとクリーンアップが完了していないことを示す直接的な証拠となります。
+3. **実際に使用している分離モデルの確認:** ハードウェア パーティション化された MIG インスタンス、vGPU スライス、専用GPU、専用ホスト、または完全なベアメタル ノードのいずれを使用しているかを確認します。これらのモデルは、可視性、パフォーマンス、および分離特性が異なるため、同等に扱うべきではありません。
 
-5. **Protect service discovery and DNS boundaries:** Ensure that tenants cannot enumerate other tenants' services, records, hostnames, internal architecture, or infrastructure metadata through reverse DNS, shared DNS zones, Kubernetes service discovery, or predictable naming schemes. Restrict cross-tenant DNS visibility, avoid tenant-identifying names in shared records, and test service discovery exposure from a normal tenant position.
+## 攻撃シナリオ
 
-6. **Isolate shared model-loading paths:** Treat model loaders, inference services, notebook runtimes, and artifact-processing pipelines as tenant-boundary components when they process customer-supplied files. Do not load untrusted models, checkpoints, or serialized artifacts inside shared or highly privileged services unless the loading path is sandboxed and isolated.
+### GPU ランタイム脱出によるホスト アクセス
 
-7. **Offer stronger isolation and attestation options for high-sensitivity workloads:** Where the platform supports it, provide dedicated hosts, dedicated clusters, or hardware-backed confidential computing / TEE-based isolation with remote attestation for customers that require stronger protection from the host, hypervisor, or provider-managed layer. Clearly document whether capabilities such as NVIDIA GPU Confidential Computing on H100/H200 are available, what they protect, what remains trusted, and what evidence customers can verify before workload execution.
+テナントが、細工された GPU コンテナ イメージを管理対象 AI 環境に送信します。このイメージは、NVIDIA Container Toolkit の脆弱性 CVE-2024-0132、または GPU ランタイム統合パスにおける同様の脆弱性を悪用します。テナントのワークロードは、割り当てられたワークロード境界外のホスト ファイルまたは GPU デバイス インターフェースにアクセスできるようになります。攻撃者はホストから、資格情報、マウントされたパス、ランタイム ソケット、または同一ノード上の隣接するワークロードにアクセスできる可能性があります。
 
-8. **Keep the GPU virtualization stack patched:** Quickly patch host-side GPU management components, drivers, and device plugins in vGPU, MIG, or other GPU-sharing setups (for example CVE-2024-0099).
+### DNS 逆引きによるテナント間サービス探索
 
-9. **Reduce cross-context leakage risk:** Clear or reinitialize GPU memory, including VRAM, as well as GPU contexts, runtime state, MIG or vGPU configuration, and other residual accelerator state before a GPU, MIG slice, vGPU, or bare-metal node is reassigned to another tenant. Restrict low-level diagnostic, profiling, and debug interfaces unless they are required and safely scoped to the tenant.
+テナントは、他のテナントから隔離されているはずの環境へのアクセス権を取得します。攻撃者は、そのテナントの立場から、共有インフラストラクチャのアドレス空間に対してDNS 逆引き検索を実行し、他のテナントに関連付けられた Kubernetes サービス名またはレコードを検出します。攻撃者は、これらのテナントのワークロードへの初期アクセスを必要としません。問題は、共有サービス探索または DNS メタデータによって、本来公開されるべきではないテナント間情報が漏洩してしまうことです。これにより、テナントのアイデンティティ、サービス名、内部アーキテクチャ、ワークロードの目的、あるいは次の標的候補などが明らかになる可能性があります。
 
-10. **Control shared RDMA and interconnect resource abuse:** Monitor fabric utilization, congestion, error counters, packet drops, abnormal bandwidth patterns, and synchronization delays. Use fabric partitioning, tenant-level limits where available, congestion monitoring, and isolation of high-sensitivity workloads. Treat RDMA, NIC, and interconnect resources as part of the tenant boundary in distributed AI environments.
+### 共有 RDMA リソースを介したテナント間干渉
 
-### For customers evaluating a provider
+マルチ テナント AI クラスタにおいて、あるテナントが、共有 RDMA、NIC、またはインターコネクト リソースを大量に消費するワークロードを実行します。隣接する分散学習ジョブでは、帯域幅の低下、レイテンシの増加、または同期の停止が発生します。攻撃者は他のテナントのデータを読み取る必要はありません。分離の欠陥は、あるテナントが共有低レベル リソースを介して他のテナントの実行環境を著しく劣化させる可能性があることです。
 
-How much you can check depends on the offering. On a dedicated or bare-metal node you can inspect the state you are handed. On MIG, vGPU, or fractional offerings you see less and rely more on the provider.
+### ベアメタル再割り当て後の残留状態漏洩
 
-1. **Check the GPU is clean when you receive it:** At the start of a lease, confirm that no unexpected GPU processes, compute contexts, or unexplained memory usage are visible, for example with nvidia-smi. Some memory may be reserved by the driver or platform, so this is a sanity check rather than proof of secure scrubbing. On a shared GPU, seeing processes or contexts outside your own work is a warning sign. On a MIG instance, vGPU, or VM, you should see only the resources and boundary assigned to you.
+ベアメタル GPU サーバーが 1 つのテナントにリースされ、プロバイダー プールに戻された後、別のテナントに割り当てられます。プロバイダーはオペレーティング システムを再インストールしますが、ローカル ストレージ、GPU 状態、キャッシュされたアーティファクト、ホスト識別子、ランタイム構成、またはオーケストレーション メタデータを完全にリセットしません。次のテナントは以前の環境の痕跡を発見し、再割り当て前に削除されるべきだった情報が漏洩します。
 
-2. **Check local scratch storage and caches for residual data:** Inspect any local NVMe or SSD scratch disks attached to the node, along with common cache locations, for leftover datasets, checkpoints, logs, containers, credentials, or model files from a previous tenant. Finding any such data is direct evidence that tenant reset and cleanup are incomplete.
-
-3. **Confirm which isolation model you actually have:** Verify whether you have a hardware-partitioned MIG instance, a vGPU slice, a dedicated GPU, a dedicated host, or a full bare-metal node. These models provide different visibility, performance, and isolation properties and should not be treated as equivalent.
-
-## Attack Scenarios
-
-### Host Access Through GPU Runtime Escape
-
-A tenant submits a crafted GPU container image to a managed AI environment. The image abuses CVE-2024-0132, a vulnerability in NVIDIA Container Toolkit, or a similar weakness in the GPU runtime integration path. The tenant workload gains access to host files or GPU device interfaces outside the assigned workload boundary. From the host, the attacker may reach credentials, mounted paths, runtime sockets, or neighboring workloads on the same node.
-
-### Cross-Tenant Service Discovery Through Reverse DNS
-
-A tenant receives access to an environment that is intended to be isolated from other tenants. From that tenant position, the attacker performs reverse DNS lookups against shared infrastructure address space and discovers Kubernetes service names or records associated with other tenants. The attacker does not need initial access to those tenants' workloads. The failure is that shared service discovery or DNS metadata exposes cross-tenant information that should not be visible. This can reveal tenant identities, service names, internal architecture, workload purpose, or possible follow-on targets.
-
-### Cross-Tenant Interference Through Shared RDMA Resources
-
-A tenant runs a workload that heavily consumes shared RDMA, NIC, or interconnect resources in a multi-tenant AI cluster. Neighboring distributed training jobs experience bandwidth degradation, latency inflation, or stalled synchronization. The attacker does not need to read another tenant's data. The isolation failure is that one tenant can materially degrade another tenant's execution environment through shared low-level resources.
-
-### Residual State Exposure After Bare-Metal Reassignment
-
-A bare-metal GPU server is leased to one tenant, returned to the provider pool, and then assigned to another tenant. The provider reinstalls the operating system but does not fully reset local storage, GPU state, cached artifacts, host identifiers, runtime configuration, or orchestration metadata. The next tenant discovers traces of the previous environment, exposing information that should have been removed before reassignment.
-
-## References
+## 参考文献
 
 - **Wiz Research, Critical NVIDIA AI Vulnerability, 2024.** Deep dive on NVIDIA Container Toolkit escape, CVE-2024-0132. https://www.wiz.io/blog/wiz-research-critical-nvidia-ai-vulnerability
 - **Wiz Research, NVIDIA AI Vulnerability Deep Dive, CVE-2024-0132, 2024.** https://www.wiz.io/blog/nvidia-ai-vulnerability-deep-dive-cve-2024-0132

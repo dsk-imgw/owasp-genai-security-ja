@@ -4,93 +4,86 @@
 |---|---|---|---|
 | **致命的（Critical）** | 高（High） | 高（High） | 高（High） |
 
-## Definition
+## 定義
 
-AI Infrastructure Supply Chain Compromise refers to introducing compromised, tampered, or untrusted components into AI environments through upstream supply-chain relationships. This encompasses hardware, firmware, software artifacts, images, and infrastructure templates crossing from vendors, integrators, registries, public sources, or internal mirrors into an operator's trusted environment.
+AI インフラストラクチャのサプライチェーン侵害とは、上流のサプライチェーン関係を通じて、侵害された、改ざんされた、または信頼できないコンポーネントが AI 環境に導入されることを指します。これには、ベンダー、インテグレーター、レジストリ、公開ソース、または内部ミラーから事業者の信頼できる環境に流入するハードウェア、ファームウェア、ソフトウェア アーティファクト、イメージ、およびインフラストラクチャ テンプレートが含まれます。
 
-## Description
+## 解説
 
-The AI infrastructure supply chain has two lanes. The physical lane covers servers, accelerators, NICs, storage devices, BMCs, and other components passing through manufacturers, integrators, logistics providers, and refurbishment paths before reaching production. Systems may arrive with firmware, management configuration, or node images prepared by third parties without independent operator verification.
+AI インフラストラクチャのサプライチェーンは 2 つの経路から構成されます。物理的な経路では、サーバー、アクセラレータ、NIC、ストレージ デバイス、BMC、その他のコンポーネントが、製造業者、インテグレーター、物流業者、再生業者などを経由して本番環境に届きます。システムには、独立した運用検証なしに、サードパーティによって準備されたファームウェア、管理構成、ノード イメージが搭載されている場合があります。
 
-The digital lane covers container images, GPU drivers and runtimes, Python packages, Kubernetes operators, model-serving components, infrastructure-as-code templates, and model artifacts from vendor catalogs, public registries, open-source repositories, or internal mirrors. These may be legitimate, maliciously tampered, outdated, misconfigured, or sourced unexpectedly.
+デジタル経路では、コンテナ イメージ、GPU ドライバとランタイム、Python パッケージ、Kubernetes オペレーター、モデル提供コンポーネント、コードとしてのインフラストラクチャ テンプレート、ベンダー カタログ、公開レジストリ、オープン ソース リポジトリ、内部ミラーからのモデル アーティファクトなどが含まれます。これらは、正規のもの、悪意を持って改ざんされたもの、古いもの、設定ミスのあるもの、あるいは予期せぬソースから入手されたものなど、様々な可能性があります。
 
-Both lanes share the same core problem: components are often trusted because they arrive through an expected path, not because their integrity and provenance were independently verified. This dependency persists throughout the product lifecycle as operators rely on vendors for cryptographic mechanism updates as standards evolve.
+両方の経路に共通する根本的な問題は、コンポーネントが想定された経路で届いたという理由だけで信頼され、その完全性と出所が独立して検証されていないことです。この依存関係は、標準規格の進化に伴い、事業者が暗号化機構の更新をベンダーに依存するため、製品ライフサイクル全体を通して継続します。
 
-Much of this risk is addressable with widely available controls: signed images/artifacts, build provenance, dependency pinning, SBOMs, registry scanning, controlled internal mirrors, and safer model formats like safetensors. Exposure concentrates where these controls aren't adopted or where artifacts flow directly from public sources into production.
+このリスクの多くは、広く利用可能な管理策（署名付きイメージ/アーティファクト、ビルド履歴、依存関係の固定、SBOM、レジストリ スキャン、管理された内部ミラー、safetensors などのより安全なモデル形式）で対処可能です。リスクは、これらの管理策が採用されていない場合、またはアーティファクトが公開ソースから直接本番環境に流入する場合に集中します。
 
-> **See also:** [Risk 10: Vendor Embargo Gaps & Patch Velocity Failures](Risk-10-Vendor-Embargo-Gaps-And-Patch-Velocity-Failures.md) for container runtime and driver patching risks.
+> **関連項目:** コンテナ ランタイムおよびドライバのパッチ適用リスクについては、[リスク 10: ベンダーの情報制限ギャップとパッチ適用速度の低下](Risk-10-Vendor-Embargo-Gaps-And-Patch-Velocity-Failures.md) を参照してください。
 
-## Impact and Failure Modes
+## 影響および障害モード
 
-### Unverified third-party staging or integration
+### 検証されていないサードパーティによるステージングまたは統合
 
-A system integrator, reseller, or logistics partner preloads firmware, management credentials, BIOS settings, or node images before delivery. Accepting systems without independent verification means inheriting whatever configuration, vulnerability, or implant was introduced upstream.
+システム インテグレーター、リセラー、または物流パートナーは、納品前にファームウェア、管理資格情報、BIOS 設定、またはノード イメージをプリロードします。独立した検証なしにシステムを受け入れるということは、上流で導入された構成、脆弱性、または埋込物をそのまま引き継ぐことを意味します。
 
-### Unsafe model checkpoint loading
+### 安全でないモデル チェックポイントのロード
 
-Some model-loading paths, especially pickle-based formats, can execute code during deserialization. A malicious or tampered model artifact turns model loading into code execution on training, evaluation, or inference nodes.
+一部のモデル ロード パス、特に pickle ベースのフォーマットでは、逆シリアル化中にコードが実行されることがあります。悪意のある、または改ざんされたモデル アーティファクトは、学習、評価、または推論ノード上で、モデル ロードをコード実行に変えてしまいます。
 
-### Poisoned AI infrastructure dependency or container image
+### AI インフラストラクチャの依存関係またはコンテナ イメージの汚染
 
-A compromised CUDA or NCCL dependency, GPU operator, device plugin, model-serving image, or privileged base image can introduce credential theft, backdoors, or cluster-level access into GPU nodes and Kubernetes environments that automatically pull or update trusted infrastructure components.
+侵害された CUDA または NCCL の依存関係、GPU オペレーター、デバイス プラグイン、モデル サービング イメージ、または特権ベース イメージは、資格情報の窃盗、バックドア、またはクラスタ レベルのアクセスを GPU ノードや Kubernetes 環境に導入する可能性があります。これらの環境は、信頼できるインフラストラクチャ コンポーネントを自動的にプルまたは更新します。
 
-### Tampered internal mirror or registry
+### 内部ミラーまたはレジストリの改ざん
 
-An attacker compromising an internal package index, container registry, model registry, or artifact repository can replace trusted components with malicious versions. Because production systems often trust internal mirrors more than public sources, the compromise can spread quickly across workloads, nodes, or clusters.
+内部パッケージ インデックス、コンテナ レジストリ、モデル レジストリ、またはアーティファクト リポジトリを侵害した攻撃者は、信頼できるコンポーネントを悪意のあるバージョンに置き換えることができます。本番システムは多くの場合、公開ソースよりも内部ミラーを信頼しているため、侵害はワークロード、ノード、またはクラスタ全体に急速に拡散する可能性があります。
 
-### Compromised node image or provisioning template
+### ノード イメージまたはプロビジョニング テンプレートの侵害
 
-A malicious or accidental change to a golden image, bootstrap script, Kubernetes manifest, Terraform module, or build pipeline can propagate to every GPU worker provisioned from that artifact.
+ゴールデン イメージ、ブートストラップ スクリプト、Kubernetes マニフェスト、Terraform モジュール、またはビルド パイプラインへの悪意のある、あるいは偶発的な変更は、そのアーティファクトからプロビジョニングされたすべての GPU ワーカーに影響を及ぼす可能性があります。
 
-### Lack of cryptographic agility in long-lived systems
+### 長期運用システムにおける暗号アジリティの欠如
 
-AI/HPC platforms may remain in service for many years while depending on vendors to update firmware signing, key exchange, digital signatures, and authentication mechanisms. If hardware or firmware cannot support newer algorithms (including post-quantum requirements), operators face using outdated cryptography or replacing the platform.
+AI/HPC プラットフォームは、ファームウェア署名、鍵交換、デジタル署名、認証機構の更新をベンダーに依存しながら、長年にわたって運用される可能性があります。ハードウェアまたはファームウェアが新しいアルゴリズム（耐量子暗号要件を含む）をサポートできない場合、事業者は古い暗号化方式を使用するか、プラットフォームを交換するかの選択を迫られます。
 
-## Prevention and Mitigation Strategies
+## 予防および軽減戦略
 
-### For neocloud providers and data center operators
+### ネオクラウド プロバイダーおよびデータセンター事業者向け
 
-1. **Verify before trust at every handoff:** Independently verify firmware versions, BIOS/management settings, installed images, and component inventory when receiving systems from integrators, resellers, logistics partners, manufacturers, or refurbishment paths. Re-establish trust after any third-party staging, repair, or return.
+1. **あらゆる引き渡し時における信頼を確立する前の検証:** システム インテグレーター、リセラー、物流パートナー、メーカー、または再生業者からシステムを受け取る際には、ファームウェア バージョン、BIOS/管理設定、インストール済みイメージ、およびコンポーネント インベントリを独自に検証します。第三者によるステージング、修理、または返品後には、信頼関係を再確立します。
+2. **アーティファクト源の管理および制限:** 承認済みのパッケージ、コンテナ イメージ、GPU ドライバ、モデル アーティファクト、Helm チャート、および IaC テンプレートを、管理された内部レジストリにミラーリングします。本番システムが未検証の公開レジストリから直接プルすることを許可しません。特権インフラストラクチャパス内のアーティファクトについては、不変ダイジェストでイメージを固定し、依存関係のバージョンをロックし、署名、チェックサム、またはビルド履歴を要求します。
+3. **特権を持つ AI インフラストラクチャ コンポーネントの高リスクとしての取り扱い:** クラスターまたはノードの特権で実行されるコンポーネント（GPU オペレーター、デバイス プラグイン、CUDA/NCCL 依存関係、ドライバ、特権を持つベース/モデル提供イメージ）には、特に注意を払います。これらのコンポーネントが侵害されると、GPU ノードまたは Kubernetes の管理プレーンに直接影響が及ぶため、ダイジェストで固定された検証済みのソースからのみ提供されるようにします。
+4. **ビルドおよびプロビジョニング システムの制限:** イメージ ビルダー、CI/CD パイプライン、およびフリート自動化におけるクラウド資格情報、レジストリ書き込みアクセス、Kubernetes 権限、および外向き接続を制限します。侵害されたビルド ステップによって、機密情報が漏洩したり、信頼できるアーティファクトが上書きされたり、後続のペイロードが取得されたりしないようにします。
+5. **インベントリの維持とリコール（緊急回収・使用停止）への備え:** SBOM、ハードウェア部品表、イメージのダイジェスト、ファームウェア バージョン、依存関係バージョン、およびデプロイメント場所を追跡し、侵害されたアーティファクト/コンポーネントをフリート全体で迅速に特定、ブロック、および削除できるようにします。
 
-2. **Control and restrict artifact sources:** Mirror approved packages, container images, GPU drivers, model artifacts, Helm charts, and IaC templates into controlled internal registries. Don't allow production systems to pull directly from unreviewed public registries. Pin images by immutable digest, lock dependency versions, and require signatures, checksums, or build provenance for artifacts in privileged infrastructure paths.
+### 独自のパイプラインを稼働中の顧客およびチーム向け
 
-3. **Treat privileged AI infrastructure components as high-risk:** Apply extra scrutiny to components running with cluster or node privilege (GPU operators, device plugins, CUDA/NCCL dependencies, drivers, privileged base/model-serving images). Compromise in these components reaches GPU nodes or the Kubernetes control plane directly; they should come only from verified sources pinned by digest.
+サプライチェーン リスクのかなりの部分を自組織のパイプラインで削減できますが、物理ハードウェアとプロバイダー管理のベース イメージ レーンについては、プロバイダーに証拠を求める必要があります。
 
-4. **Restrict build and provisioning systems:** Limit cloud credentials, registry write access, Kubernetes privileges, and outbound connectivity for image builders, CI/CD pipelines, and fleet automation. A compromised build step shouldn't exfiltrate secrets, overwrite trusted artifacts, or fetch follow-on payloads.
+1. **プルする内容の固定と検証:** コンテナ イメージをダイジェストで固定し、依存関係のバージョンをロックし、署名を検証することで、上流の変更が環境に密かに侵入することを防ぎます。
+2. **より安全なモデル ロード パスの優先:** 可能な限り、pickle ベースのチェックポイントではなく、safetensors などのより安全な形式からモデルをロードします。特権を持つ学習、評価、または推論環境にロードする前に、モデル アーティファクトをスキャンします。
+3. **公開ソースから直接プルせずミラーリングおよびスキャンを実施:** パッケージ、イメージ、モデルは、本番環境に昇格する前にアーティファクトをスキャンする機能を持つ管理された内部ミラーを経由して、プルします。
+4. **ビルド ジョブと学習ジョブのアクセス制限:** CI/CD ジョブと学習ジョブの資格情報と外向きネットワーク アクセスを制限し、依存関係が侵害されても機密情報が漏洩したり、後続のペイロードが取得されたりすることを防ぎます。
 
-5. **Maintain inventory and prepare for recall:** Track SBOMs, hardware bills of materials, image digests, firmware versions, dependency versions, and deployment locations so compromised artifacts/components can be identified, blocked, and removed quickly fleet-wide.
+## 攻撃シナリオ
 
-### For customers and teams running their own pipelines
+### タイポスクワッティングされた機械学習パッケージ
 
-A meaningful share of supply-chain risk can be reduced in your own pipeline, while the physical hardware and provider-managed base-image lane requires asking the provider for evidence.
+攻撃者は、広く利用されている機械学習依存関係に類似した名前の悪意のあるパッケージを公開するか、正規の上流パッケージを侵害します。データ サイエンティストは、環境設定中にこのパッケージをインストールまたは更新します。パッケージはインストールまたはインポート時に実行され、資格情報、モデル アーティファクト、学習データを盗み出すか、侵入経路を確立します。
 
-1. **Pin and verify what you pull:** Pin container images by digest, lock dependency versions, and verify signatures so upstream changes cannot silently enter your environment.
+### GPU パイプライン内の悪意のあるモデル アーティファクト
 
-2. **Prefer safer model-loading paths:** Load models from safer formats like safetensors rather than pickle-based checkpoints where possible; scan model artifacts before loading into privileged training, evaluation, or inference environments.
+チームは、公開ハブから広く利用されている事前学習済みモデルをダウンロードし、特権を持つ学習環境または推論環境に直接ロードします。Hugging Face における悪意のある pickle ベースのチェックポイントに関するインシデントは、安全でないシリアル化形式が使用されている場合、モデルのロードがコード実行につながる可能性があることを示しています。実行不可能な形式であっても、攻撃者が特定の入力に対して制御可能な動作を引き起こすように改変されたモデルが含まれている可能性があります。
 
-3. **Mirror and scan instead of pulling directly from public sources:** Pull packages, images, and models through a controlled internal mirror that scans artifacts before promotion to production.
+### システム インテグレーター ベースラインの侵害
 
-4. **Limit what build and training jobs can reach:** Scope credentials and outbound network access for CI/CD and training jobs so a compromised dependency cannot exfiltrate secrets or fetch follow-on payloads.
+プロバイダーは、納品前にシステムを組み立て、ラック マウント、イメージ化したサードパーティのインテグレーターから GPU サーバーを受け取ります。サーバーには、ステージング中に OS、ファームウェア更新、管理構成がプリインストールされた状態で到着します。プロバイダーは起動とヘルス チェックを検証しますが、プリインストールされた OS イメージの内容を独自に検証しません。このイメージには、標準的なオンボーディング プロセスを生き残る永続的なバックドアが含まれています。
 
-## Attack Scenarios
+### ファームウェア署名鍵の侵害
 
-### Typosquatted ML Package
+攻撃者は、サーバー ベンダーのファームウェア署名鍵を入手し、署名検証を通過する悪意のある BMC ファームウェア イメージを作成します。攻撃者はこれをベンダーのファームウェア サポート ポータルにアップロードします。プロバイダーは、ルーチンとしてこれをダウンロードし、フリート全体にデプロイします。インストール後、更新を受け入れたすべてのノードで、管理プレーンへの永続的なリモートアクセスが提供されます。
 
-An attacker publishes a malicious package with a name similar to a popular ML dependency, or compromises a legitimate upstream package. A data scientist installs/updates it during environment setup. The package executes during installation or import, stealing credentials, model artifacts, or training data, or establishing a foothold.
-
-### Malicious Model Artifact in a GPU Pipeline
-
-A team downloads a popular pretrained model from a public hub and loads it directly into a privileged training or inference environment. Incidents involving malicious pickle-based checkpoints on Hugging Face showed that model loading can become code execution when unsafe serialization formats are used. Even non-executable formats may contain poisoned models producing attacker-controlled behavior on selected inputs.
-
-### Compromised System Integrator Baseline
-
-A provider receives GPU servers from a third-party integrator that assembled, racked, and imaged systems before delivery. Servers arrive with a pre-installed OS, firmware updates, and management configuration applied during staging. The provider verifies boot and health checks but doesn't independently verify the pre-installed OS image contents. The image contains a persistent backdoor surviving the standard onboarding process.
-
-### Compromised Firmware Signing Key
-
-An attacker obtains a server vendor's firmware signing key and produces a malicious BMC firmware image passing signature verification. They upload it to the vendor's firmware support portal. The provider downloads and deploys it fleet-wide as routine. Once installed, it provides persistent remote access to the management plane on every node that accepted the update.
-
-## References
+## 参考文献
 
 - **NIST SP 800-218, Secure Software Development Framework.** NIST. Secure SDLC practices for software producers. https://csrc.nist.gov/pubs/sp/800/218/final
 - **OpenSSF Scorecard.** Open Source Security Foundation. Automated security health checks for open-source projects. https://github.com/ossf/scorecard
