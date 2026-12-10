@@ -4,77 +4,71 @@
 |---|---|---|---|
 | **高（High）** | Medium | High | Medium |
 
-## Definition
+## 定義
 
-These failures occur when customers depend on provider certifications, attestations, or security claims that don't clearly apply to the AI infrastructure actually running their workloads. The risk grows when providers fail to disclose audited scope, upstream operators, reselling arrangements, subservice organizations, regional differences, or which controls apply to each environment.
+この不具合は、顧客が、実際にワークロードを実行している AI インフラストラクチャに明確に適用されないプロバイダーの認証（cerfitication）、証明（attestation）、またはセキュリティに関する主張に依存している場合に発生します。プロバイダーが監査対象範囲、上流事業者、再販契約、サブサービス組織、地域差、または各環境に適用される管理策について開示しない場合、リスクは増大します。
 
-## Description
+## 解説
 
-Many neocloud providers present security assurance through certifications like SOC 2 or ISO 27001, but those attestations don't automatically prove the full AI infrastructure stack was assessed. Audit scope may cover the provider's customer portal, API, and internal software processes while excluding physical GPU hosts, backend fabric, BMC environment, firmware lifecycle, node reassignment procedures, or upstream infrastructure operators.
+多くのネオクラウド プロバイダーは、SOC 2 や ISO 27001 といった認証を通じてセキュリティ保証を謳っていますが、これらの認証は AI インフラストラクチャ スタック全体が評価されたことを自動的に証明するものではありません。監査範囲は、プロバイダーの顧客ポータル、API、内部ソフトウェア プロセスを対象としている一方で、物理 GPU ホスト、バックエンド ファブリック、BMC 環境、ファームウェア ライフサイクル、ノード再割り当て手順、あるいは上流のインフラストラクチャ事業者を除外している場合があります。
 
-This gap is harder to detect when provider transparency is limited. Some providers resell or aggregate capacity from other operators, lease infrastructure from third parties, or rely on subservice organizations not obvious to the customer. Regional differences can matter if controls, operators, or audited environments vary by location. HPC security guidance such as [NIST SP 800-223](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-223.pdf) and [NIST SP 800-234](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-234.pdf) can help customers ask better questions about specialized hardware, high-speed networks, architecture, and security controls. But these are guidance documents, not provider-specific assurance.
+プロバイダーの透明性が低い場合、このギャップはより発見しにくくなります。一部のプロバイダーは、他の事業者から容量を再販または集約したり、サードパーティからインフラストラクチャをリースしたり、顧客には見えないサブサービス組織に依存したりしています。地域によって管理体制、事業者、監査対象環境が異なる場合、地域差が問題となる可能性があります。 [NIST SP 800-223](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-223.pdf) や [NIST SP 800-234](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-234.pdf) などの HPC セキュリティ ガイダンスは、顧客が専用ハードウェア、高速ネットワーク、アーキテクチャ、セキュリティ管理策についてより的確な質問をするのに役立ちます。しかし、これらはガイダンス文書であり、プロバイダー固有の保証ではありません。
 
-They don't prove a given provider implemented the controls or that audited scope covers infrastructure actually running the workload. The result is a false sense of assurance. Customers may believe a certified provider independently validated the security of the full AI environment when the attested scope is partial or unclear. This is especially important in fast-growing neocloud environments where security documentation, control standardization, and infrastructure transparency may lag behind deployment.
+これらのガイダンスは、特定のプロバイダーが管理策を実装したこと、あるいは監査対象範囲が実際にワークロードを実行しているインフラストラクチャを網羅していることを証明するものではありません。結果として、誤った安心感が生じる可能性があります。認証範囲が部分的または不明確な場合、顧客は認証プロバイダーが AI 環境全体のセキュリティを独自に検証したと信じてしまうかもしれません。これは、セキュリティ文書、管理策の標準化、インフラストラクチャの透明性が導入に追いつかない可能性のある、急速に成長しているネオクラウド環境において特に重要です。
 
-## Impact and Failure Modes
+## 影響および障害モード
 
-### Certification scope excludes AI infrastructure
+### 認証範囲に AI インフラストラクチャが含まれない
 
-A provider holds SOC 2 or ISO 27001 but the assessed scope doesn't include GPU hosts, network fabric, BMC controls, firmware integrity, or node lifecycle operations.
+プロバイダーは SOC 2 または ISO 27001 の認証を取得しているものの、評価対象範囲に GPU ホスト、ネットワーク ファブリック、BMC 制御、ファームウェアの完全性、ノード ライフサイクル運用が含まれていません。
 
-### No penetration testing of the infrastructure
+### インフラストラクチャのペネトレーション テストを実施していない
 
-Some providers, including both emerging neoclouds and established vendors, don't conduct regular penetration testing of their AI infrastructure environments, meaning fundamental security weaknesses may go undiscovered until exploited.
+新興のネオクラウドや既存ベンダーを含む一部のプロバイダーは、AI インフラストラクチャ環境の定期的なペネトレーション テストを実施していません。そのため、根本的なセキュリティ上の脆弱性が悪用されるまで発見されない可能性があります。
 
-### Undisclosed upstream operators
+### 上流事業者が非公開
 
-A customer contracts with one provider but the workload runs on infrastructure operated by another entity whose controls, patching cadence, or incident response processes aren't clearly disclosed.
+顧客は 1 つのプロバイダーと契約していますが、ワークロードは別の事業者が運用するインフラストラクチャ上で稼働しており、その事業者の管理策、パッチ適用頻度、インシデント対応プロセスが明確に開示されていません。
 
-### Inconsistent assurance across aggregated capacity
+### 集約されたキャパシティ全体にわたる保証の不整合
 
-A provider combines capacity from multiple upstream operators with different security controls but presents a single trust posture to customers.
+プロバイダーは、セキュリティ管理策が異なる複数の上流事業者のキャパシティを組み合わせていますが、顧客には単一の信頼体制を提示しています。
 
-### Regional or subservice gaps
+### 地域別またはサブサービス別のギャップ
 
-Security controls and attestations differ by geography, vendor, or subservice organization, but customers aren't clearly told which environments fall outside the assurance boundary.
+セキュリティ管理策とその証明（アテステーション）は、地域、ベンダー、またはサブサービス組織によって異なりますが、顧客はどの環境が保証範囲外となるのかを明確に知らされていません。
 
-### False confidence from narrow attestations
+### 限定的な認証による誤った信頼
 
-Customers rely on self-attestation, SOC 2 Type I, or marketing claims as though they prove ongoing operational effectiveness across the full AI stack.
+顧客は、自己認証、SOC 2 Type I、またはマーケティング上の主張を、AI スタック全体にわたる継続的な運用有効性の証明であるかのように信頼します。
 
-## Prevention and Mitigation Strategies
+## 予防および軽減戦略
 
-### For neocloud providers and data center operators
+### ネオクラウド プロバイダーおよびデータセンター事業者向け
 
-1. **Make attestation scope explicit:** State clearly which parts of the stack a certification actually covers so customers can't mistake a portal-and-API audit for full-stack assurance.
+1. **証明（アテステーション）範囲の明確に:** 認証が実際にスタックのどの部分を対象としているのかを明確に示し、顧客がポータルと API の監査をフルスタック保証と誤解しないようにします。
+2. **インフラストラクチャの調達先の開示:** 容量が自組織所有、リース、仲介、または再販されているかどうかを開示し、関係する上流事業者またはサブサービス組織を特定し、地域ごとの管理の違いも明記します。
+3. **ソフトウェアだけでなくインフラストラクチャもテスト:** 顧客ポータルと API だけでなく、GPU インフラストラクチャ環境全体に対して定期的なペネトレーション テストとセキュリティ レビューを実施します。
 
-2. **Disclose infrastructure sourcing:** Disclose whether capacity is owned, leased, brokered, or resold, and identify the upstream operators or subservice organizations involved, including regional differences in controls.
+### プロバイダーを評価中の顧客向け
 
-3. **Test the infrastructure, not just the software:** Conduct regular penetration testing and security review of the GPU infrastructure environment, not only the customer portal and API.
+1. **証明（アテステーション）範囲の慎重なレビュー:** 認証および監査レポートに、API やソフトウェア層だけでなく、GPU インフラストラクチャ、バックエンド ファブリック、管理プレーン制御、ファームウェア ライフサイクル、テナント再割り当て手順が含まれているかを確認します。
+2. **インフラストラクチャの調達に関する透明性の要求:** 契約書およびセキュリティ文書には、容量が所有、リース、仲介、または再販されているか、また、関与する上流事業者またはサブサービス組織が明示されていることを要求します。
+3. **必要に応じて、より強力な独立保証の優先:** 本番環境または規制対象のワークロードについては、自己認証や特定時点のレビューのみに頼るのではなく、運用に関連する範囲を持つ SOC 2 Type II や ISO 27001 などの、意味のある第三者機関による保証を要求します。
+4. **認証（certification）だけでなく、AI 固有の管理策の検証:** 一般的な認証だけでなく、AI インフラストラクチャ自体を対象とした質問票または管理策レビューを実施します。CSA AI-CAIQ は有用な出発点となります。
+5. **マシンが想定どおりのプロバイダーによって運用されていることの確認:** 割り当てられたインフラストラクチャが、契約したプロバイダーに帰属し、非公開の上流事業者に帰属していないことを確認します。ノードの外部 IP、逆引き DNS、管理エンドポイントまたは API エンドポイントの TLS 証明書の公開所有権記録から、実際に誰が運用しているかがわかります。インフラストラクチャは多くの場合、親または上流事業者に登録されているため、不一致は問題の証拠ではありませんが、プロバイダーが開示した情報と照合する価値はあります。
 
-### For customers evaluating a provider
+## 攻撃シナリオ
 
-1. **Review attestation scope carefully:** Verify whether certifications and audit reports include GPU infrastructure, backend fabric, management-plane controls, firmware lifecycle, and tenant reassignment procedures-not just the API or software layer.
+### 認証範囲の不一致
 
-2. **Require transparency about infrastructure sourcing:** Contracts and security documentation should disclose whether capacity is owned, leased, brokered, or resold, identifying upstream operators or subservice organizations involved.
+ある企業は、SOC 2 Type II 認証と、セキュリティが確保された AI インフラストラクチャに関するマーケティング上の主張に基づいて、ネオクラウド プロバイダーを選定しました。しかし、セキュリティ インシデント発生後、監査対象範囲がプロバイダーのオーケストレーション プラットフォームと顧客ポータルのみであったことが判明しました。物理 GPU システム、BMC 環境、バックエンド ファブリック、ストレージ層は、評価範囲外の第三者によって運用されており、実際のワークロード環境が期待されるセキュリティ管理策を満たしていたという証拠が得られませんでした。
 
-3. **Prefer stronger independent assurance where needed:** For production or regulated workloads, require meaningful third-party assurance such as SOC 2 Type II or ISO 27001 with operationally relevant scope rather than relying only on self-attestation or point-in-time reviews.
+### 隠れた上流プロバイダー
 
-4. **Verify the AI-specific controls, not just the certificate:** Use a targeted questionnaire or control review of the AI infrastructure itself, not just the general certification. The CSA AI-CAIQ is a useful starting point.
+あるプロバイダーは、複数の上流事業者から容量を集約していますが、その仕組みを明確に開示していません。顧客は、宣伝されているセキュリティ態勢がすべてのリージョンとクラスターに均一に適用されていると想定していました。しかし、インシデント発生後の調査で、影響を受けたワークロードは、ライフサイクル管理が弱く、パッチ適用方法も異なる別の事業者が管理するインフラストラクチャ上で稼働していたことが判明し、約束されたセキュリティ管理策と実際の環境との間にギャップが生じました。
 
-5. **Verify the machine is operated by the provider you expect:** Confirm that assigned infrastructure traces back to the provider you contracted with, not an undisclosed upstream operator. Public ownership records for your node's external IP, reverse DNS, and TLS certificates on management or API endpoints can indicate who actually operates it. A mismatch isn't proof of a problem since infrastructure is often registered to a parent or upstream operator, but it's worth reconciling against what the provider disclosed.
-
-## Attack Scenarios
-
-### Certification Scope Mismatch
-
-An enterprise selects a neocloud provider based on SOC 2 Type II and marketing claims of secure AI infrastructure. After a security incident, the customer discovers the audited scope covered only the provider's orchestration platform and customer portal. The physical GPU systems, BMC environment, backend fabric, and storage layer were operated by a third party outside the assessed boundary, leaving the customer without evidence that the actual workload environment met expected controls.
-
-### Hidden Upstream Provider
-
-A provider aggregates capacity from multiple upstream operators but doesn't clearly disclose that arrangement. A customer assumes the advertised security posture applies uniformly across all regions and clusters. After an incident, investigation shows the affected workload ran on infrastructure managed by a different operator with weaker lifecycle controls and different patching practices, creating a gap between promised assurance and the actual environment.
-
-## References
+## 参考文献
 
 - **NIST SP 800-234.** High-Performance Computing (HPC) Security Overlay. https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-234.pdf
 - **NIST SP 800-223.** High-Performance Computing Security: Architecture, Threat Analysis, and Security Posture. https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-223.pdf

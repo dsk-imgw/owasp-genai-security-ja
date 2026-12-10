@@ -4,83 +4,77 @@
 |---|---|---|---|
 | **高（High）** | 高（High） | 中（Medium） | 中（Medium） |
 
-## Definition
+## 定義
 
-This risk involves compromise of privileged platforms and automation used to operate AI infrastructure, including job schedulers, cluster control planes, server-preparation workflows, configuration automation, and internal administrative interfaces. These services determine what runs, where it runs, and how GPU systems are prepared and maintained. A single compromise can give attackers broad control over training and inference environments.
+このリスクは、ジョブ スケジューラ、クラスター制御プレーン、サーバー準備ワークフロー、構成自動化、内部管理インターフェースなど、AI インフラストラクチャの運用に使用される特権プラットフォームと自動化システムの侵害を伴います。これらのサービスは、何を実行するか、どこで実行するか、GPU システムをどのように準備および保守するかを決定します。一度侵害されるだけで、攻撃者は学習環境と推論環境を広範囲に制御できるようになります。
 
-## Description
+## 解説
 
-AI infrastructure relies on an operational layer that converts GPU servers into usable training and inference capacity. Schedulers and cluster control planes (Slurm, Kubernetes, Ray) determine job placement and resource allocation. Server-preparation workflows handle OS environment installation, GPU drivers, container runtime, monitoring agents, and baseline security settings before workloads run on nodes. Configuration automation (Ansible or internal fleet-management tooling) applies system settings, runtime configuration, and security controls across large fleets. Internal administrative tools expose these actions through APIs, dashboards, and support workflows.
+AI インフラストラクチャは、GPU サーバーを学習および推論に利用可能な能力に変換する運用層に依存しています。スケジューラとクラスター制御プレーン（Slurm、Kubernetes、Ray など）は、ジョブの配置とリソースの割り当てを決定します。サーバー準備ワークフローは、ワークロードがノード上で実行される前に、OS 環境のインストール、GPU ドライバ、コンテナ ランタイム、監視エージェント、およびベースライン セキュリティ設定を処理します。構成自動化（Ansible または社内フリート管理ツール）は、大規模なフリート全体にシステム設定、ランタイム構成、およびセキュリティ管理策を適用します。社内管理ツールは、API、ダッシュボード、およびサポート ワークフローを通じてこれらの操作を公開します。
 
-This risk emerges when schedulers, provisioning systems, admin tools, automation pipelines, or cluster-management services are exposed, weakly authenticated, over-permissioned, or insufficiently segmented from tenant and enterprise environments. A compromised administrator account, SaaS integration, automation token, CI/CD system, or service credential can transform trusted operational paths into attacker-controlled paths.
+このリスクは、スケジューラ、プロビジョニング システム、管理ツール、自動化パイプライン、またはクラスター管理サービスが公開されている場合、認証が脆弱な場合、権限が過剰に付与されている場合、またはテナント環境とエンタープライズ環境から十分に分離されていない場合に発生します。侵害された管理者アカウント、SaaS 統合、自動化トークン、CI/CD システム、またはサービス資格情報は、信頼できる運用パスを攻撃者が制御するパスに変えてしまう可能性があります。
 
-The severity stems from the broad authority these privileged services hold over high-value GPU nodes and workloads. An attacker controlling schedulers or configuration systems can manipulate workloads, push malicious changes, weaken isolation, disable monitoring, alter node state, or compromise rebuilt system integrity across the infrastructure.
+問題の深刻さは、これらの特権サービスが高価値な GPU ノードやワークロードに対して広範な権限を持っていることに起因します。スケジューラや構成システムを制御する攻撃者は、ワークロードを操作したり、悪意のある変更をプッシュしたり、分離を弱体化させたり、監視を無効にしたり、ノードの状態を変更したり、インフラストラクチャ全体にわたって再構築されたシステムの完全性を侵害したりする可能性があります。
 
-## Impact and Failure Modes
+## 影響および障害モード
 
-### Compromised scheduler or orchestration controller
+### スケジューラまたはオーケストレーション コントローラの侵害
 
-An attacker controlling Slurm, Kubernetes, Ray, or similar orchestration services can potentially submit jobs, modify workloads, change placement decisions, stop training runs, or access operational metadata across the cluster.
+Slurm、Kubernetes、Ray、または類似のオーケストレーション サービスを制御する攻撃者は、ジョブの投入、ワークロードの変更、配置決定の変更、学習実行の停止、クラスター全体の運用メタデータへのアクセスなどを行う可能性があります。
 
-### Exposed or weakly controlled job-submission services
+### ジョブ投入サービスの意図せぬ公開と制御不十分
 
-Job-submission APIs such as Ray Jobs can become direct execution paths into the cluster. Without appropriate controls, attackers can run unauthorized workloads on GPU infrastructure.
+Ray Jobs などのジョブ投入 API は、クラスターへの直接的な実行パスとなる可能性があります。適切な制御が行われていない場合、攻撃者は GPU インフラストラクチャ上で不正なワークロードを実行できます。
 
-### Configuration automation blast radius
+### 構成自動化の影響範囲
 
-Configuration automation (Ansible or internal fleet-management tooling) often has broad administrative reach. Compromise of one automation path can push malicious settings, weaken isolation, disable monitoring, alter runtime configuration, or deploy persistence across many GPU nodes.
+構成自動化（Ansible や社内フリート管理ツールなど）は、多くの場合、広範囲な管理権限を持ちます。自動化パスの一つが侵害されると、悪意のある設定がプッシュされ、分離が弱体化し、監視が無効化され、ランタイム構成が変更され、多くの GPU ノードに永続性がデプロイされる可能性があります。
 
-### Privileged internal admin interface abuse
+### 特権的な内部管理インターフェースの乱用
 
-Internal dashboards and platform APIs wrapping scheduler, server-preparation, or lifecycle functions can become direct control surfaces. Weak authentication, broad operator roles, or insufficient approval for high-impact actions can turn a single admin interface compromise into cluster-wide operational control.
+スケジューラ、サーバー準備、ライフサイクル機能をラップする内部ダッシュボードやプラットフォーム API は、直接的な制御インターフェースになり得ます。脆弱な認証、オペレーター ロールの広範さ、または影響の大きい操作に対する承認の不備は、単一の管理インターフェースの侵害をクラスタ全体の運用制御へと繋げる可能性があります。
 
-### Node-preparation pipeline compromise
+### ノード準備パイプラインの侵害
 
-Server images, bootstrap scripts, driver installers, startup templates, and node preparation workflows define the trusted baseline for GPU hosts. If compromised, they can introduce backdoors, insecure configuration, vulnerable drivers, or disabled security controls into every node built or rebuilt from that pipeline.
+サーバー イメージ、ブートストラップ スクリプト、ドライバ インストーラ、起動テンプレート、ノード準備ワークフローは、GPU ホストの信頼できるベースラインを定義します。これらが侵害されると、そのパイプラインから構築または再構築されたすべてのノードに、バックドア、セキュリティ保護がない構成、脆弱なドライバ、または無効化されたセキュリティ管理策が導入される可能性があります。
 
-### Service credential and automation token exposure
+### サービス資格情報と自動化トークンの意図せぬ公開
 
-Tokens used by CI/CD systems, SaaS integrations, deployment tools, schedulers, or automation services may carry broad infrastructure permissions. If leaked or over-scoped, they can allow attackers to submit jobs, modify configuration, pull artifacts, or access operational systems without compromising an interactive user account.
+CI/CD システム、SaaS 統合、デプロイ ツール、スケジューラ、または自動化サービスで使用されるトークンは、広範なインフラストラクチャ権限を持つ場合があります。これらのトークンが漏洩したり、権限範囲が過剰に設定されていたりすると、攻撃者は対話型ユーザー アカウントを侵害することなく、ジョブの送信、構成の変更、アーティファクトの取得、または運用システムへのアクセスを行うことが可能になります。
 
-## Prevention and Mitigation Strategies
+## 予防および軽減戦略
 
-### For neocloud providers and data center operators
+### ネオクラウド プロバイダーおよびデータセンター事業者向け
 
-1. **Block tenant access to operational services:** Tenant workloads, notebooks, containers, and ordinary job networks should not reach schedulers, cluster control-plane APIs, configuration automation, node-preparation services, or privileged admin interfaces.
+1. **テナントによる運用サービスへのアクセスのブロック:** テナントのワークロード、ノートブック、コンテナ、および通常のジョブ ネットワークは、スケジューラ、クラスター制御プレーン API、構成自動化、ノード準備サービス、または特権管理者インターフェースにアクセスできないようにする必要があります。
+2. **運用サービスの広範な公開の禁止:** 運用サービスは、パブリック インターネットまたは広範な企業ネットワークからアクセスできないようにする必要があります。アクセスは、専用の管理ネットワーク、承認された VPN、要塞ホスト（踏み台サーバー）、または管理された管理ワークステーションに限定してください。
+3. **運用アクションに対する強力な認可の適用:** ジョブの投入、クラスター状態の変更、イメージの昇格、構成のプッシュ、またはノードのサービス復帰といったアクションには、最小権限、RBAC、サポートされている場合は　MFA、および職務分掌を適用します。
+4. **フリート全体のアクションに対する承認と改ざん防止機能付き監査記録の要求:** 構成のプッシュ、サーバー イメージの変更、スケジューラ ポリシーの変更、および広範な管理アクションには、明示的な承認を必要とし、インシデント調査に適した監査記録を生成することを要求します。
+5. **ノード構築ファイルとブートストラップ ファイルの保護:** GPU ノードの準備に使用される OS イメージ、起動スクリプト、テンプレートの変更権限を持つユーザーを制限し、変更を反映させる前にレビューを必須とします。
+6. **運用サービスの動作監視:** 異常なジョブ投入、ノード構築の変更、構成のプッシュ、スケジューラ ポリシーの変更、管理者アクセスについてアラートを発するようにします。
 
-2. **Do not expose operational services broadly:** Operational services should not be reachable from the public internet or broad corporate networks. Restrict access to dedicated management networks, approved VPNs, bastion hosts, or controlled administrative workstations.
 
-3. **Enforce strong authorization for operational actions:** Apply least privilege, RBAC, MFA where supported, and separation of duties for actions that submit jobs, alter cluster state, promote images, push configuration, or return nodes to service.
+### プロバイダーを評価中の顧客向け
 
-4. **Require approval and tamper-resistant audit records for fleet-wide actions:** Configuration pushes, server image changes, scheduler policy changes, and broad administrative actions should require explicit approval and generate audit records suitable for incident investigation.
+1. **ジョブ送信およびオーケストレーションのエンドポイントを公開しない:** レンタル GPU 上でRay、Kubernetes ダッシュボード、Jupyter/Notebook サーバー、または同様のインターフェースを実行している場合は、それらをパブリック インターネットから切り離し、認証で保護します。公開されたオーケストレーション エンドポイント（ShadowRay パターン）は、AI ワークロードへの侵入経路として最も悪用されやすいものの 1 つであり、レンタル インフラストラクチャでは通常、プロバイダーではなく、ユーザー自身がセキュリティ対策を講じる必要があります。
+2. **自動化の認証とスコープ設定の実施:** 運用するすべてのジョブ送信 API で認証を必須とし、CI/CD、自動化、SaaS 統合で使用される資格情報/トークンのスコープを設定することで、漏洩したトークンが環境全体に拡散するのを防ぎます。
+3. **運用中のものがインターネットに公開されていないことの確認:** レンタルマシンの外部 IP アドレスが、外部から認証なしでスケジューラ、ダッシュボード、ジョブ送信 API、管理インターフェース、または指標エンドポイントを公開していないことを確認します。ShadowRay パターンは、まさにこのような公開状況であり、インターネットから発見されます。
 
-5. **Protect node build and bootstrap files:** Restrict who can modify OS images, startup scripts, and templates used to prepare GPU nodes, and require review before changes are promoted.
+## 攻撃シナリオ
 
-6. **Monitor operational service behavior:** Alert on unusual job submissions, node build changes, configuration pushes, scheduler policy changes, and administrative access.
+### ShadowRay: Ray クラスターの乱用
 
-### For customers
+Ray は、分散型 AI および Python ワークロード向けのオープン ソース フレームワークです。そのダッシュボードとジョブ API は、Ray クラスタへのワークロードの管理と投入に使用されます。攻撃者は、AI ワークロードに使用される Ray ダッシュボードまたはジョブ投入インターフェースの脆弱性を発見します。このインターフェースは適切なアクセス制御なしでアクセス可能なため、攻撃者は分散ワークロードの実行に使用されるのと同じ運用パスを通じて、不正なジョブを投入します。これらのジョブは GPU リソースを消費し、攻撃者が制御するコードを実行し、環境変数や運用メタデータにアクセスし、後続の攻撃活動の足がかりとなります。Oligo は、脆弱性のある Ray 環境に関する調査レポート [ShadowRay](https://www.oligo.security/blog/shadowray-attack-ai-workloads-actively-exploited-in-the-wild) で、このパターンを文書化しています。
 
-1. **Do not expose your own job-submission and orchestration endpoints:** If running Ray, a Kubernetes dashboard, Jupyter/notebook server, or similar interfaces on rented GPUs, keep them off the public internet and behind authentication. Exposed orchestration endpoints (the ShadowRay pattern) are one of the most actively exploited paths into AI workloads, and on rented infrastructure they are usually yours to secure, not the provider's.
+### 構成自動化の侵害
 
-2. **Authenticate and scope your own automation:** Require authentication on any job-submission API you operate, and scope credentials/tokens used by CI/CD, automation, and SaaS integrations so a single leaked token cannot reach your whole environment.
+攻撃者は、GPU ノードを管理する Ansible または社内フリート自動化ツールを侵害します。そして、セキュリティ管理策を無効化したり、不正な鍵を追加したり、コンテナのランタイム構成を変更したりする変更をプッシュします。これらのツールは多くのシステムにわたって変更を適用するため、防御側が気づく前に、単一の侵害が多くのノードに影響を与える可能性があります。
 
-3. **Check that nothing operational is exposed to the internet:** From outside, confirm that rented machines' external IPs do not expose schedulers, dashboards, job-submission APIs, admin interfaces, or metrics endpoints without authentication. The ShadowRay pattern is exactly this kind of exposure, found from the internet.
+### 低権限ワークロードを起点としたスケジューラおよび自動化基盤への横展開
 
-## Attack Scenarios
+攻撃者は、前処理やジョブ設定に使用される低権限コンテナを侵害します。この環境ではサービス アカウントの資格情報が再利用され、ワークロード、スケジューラ、自動化のパスが厳密に分離されていないため、攻撃者はジョブ制御システムや運用サポート サービスに侵入します。そこから、ワークロードの配置に影響を与えたり、モデル ストレージにアクセスしたり、ジョブを変更したり、より広範な AI 環境に影響を与える管理パスに到達したりします。信頼されたインフラストラクチャ サービスに過剰な権限が付与されているか、セグメント化が不十分な場合、限定的なワークロード侵害がより広範な運用上の侵害へと発展します。
 
-### ShadowRay: Ray Cluster Abuse
-
-Ray is an open-source framework for distributed AI and Python workloads; its dashboard and Jobs API manage and submit work to Ray clusters. An attacker discovers an exposed Ray dashboard or job-submission interface used for AI workloads. Because the interface is reachable without appropriate access controls, the attacker submits unauthorized jobs through the same operational path used to run distributed workloads. Those jobs can consume GPU capacity, run attacker-controlled code, access environment variables or operational metadata, and create a foothold for follow-on activity. Oligo documented this pattern in its [ShadowRay](https://www.oligo.security/blog/shadowray-attack-ai-workloads-actively-exploited-in-the-wild) research on exposed Ray environments.
-
-### Configuration Automation Compromise
-
-An attacker compromises Ansible or an internal fleet automation tool managing GPU nodes. They push a change disabling security controls, adding an unauthorized key, or altering container runtime configuration. Because these tools apply changes across many systems, a single compromise can affect many nodes before defenders notice.
-
-### Scheduler and Automation Pivot from a Low-Privilege Workload
-
-An attacker compromises a low-privilege container used for preprocessing or job setup. Because the environment reuses service-account credentials and does not strongly separate workload, scheduler, and automation paths, the attacker pivots into job-control systems or supporting operational services. From there, they influence workload placement, access model storage, alter jobs, or reach administrative paths affecting the broader AI environment. A limited workload compromise becomes a wider operational compromise because trusted infrastructure services are over-permissioned or weakly segmented.
-
-## References
+## 参考文献
 
 - **NIST SP 800-223.** High-Performance Computing Security: Architecture, Threat Analysis, and Security Posture. NIST. HPC security architecture, threat model, and posture guidance relevant to AI infrastructure operations. https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-223.pdf
 - **NIST SP 800-234.** High-Performance Computing (HPC) Security Overlay. NIST. Security control overlay for HPC environments, including systems used for AI and machine learning workloads. https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-234.pdf

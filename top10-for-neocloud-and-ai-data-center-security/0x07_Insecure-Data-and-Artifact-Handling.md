@@ -4,91 +4,83 @@
 |---|---|---|---|
 | **高（High）** | 高（High） | 高（High） | 中（Medium） |
 
-## Definition
+## 定義
 
-Insecure Data and Artifact Handling is when weak controls permit attackers, insiders, compromised workloads, or privileged operators to access, copy, modify, or export sensitive AI data and derived artifacts. This encompasses training/fine-tuning datasets, evaluation data, embeddings, annotations, prompts, logs, checkpoints, model weights, adapters, tokenizer files, cached copies, backups, and packaged artifacts used throughout AI development and deployment.
+セキュリティが確保されていないデータおよびアーティファクト処理とは、制御が不十分なために、攻撃者、内部関係者、侵害されたワークロード、または特権を持つ事業者が、機密性の高い AI データおよび派生アーティファクトにアクセス、コピー、変更、またはエクスポートできる状態を指します。これには、学習/微調整データセット、評価データ、エンベディング、アノテーション、プロンプト、ログ、チェックポイント、モデルの重み、アダプタ、トークナイザー ファイル、キャッシュされたコピー、バックアップ、および AI 開発とデプロイメント全体で使用されるパッケージ化されたアーティファクトが含まれます。
 
-## Description
+## 解説
 
-AI systems rely on high-value data and derived artifacts that are collected, stored, transformed, moved, cached, and reused across the AI lifecycle. These assets may contain sensitive customer information, proprietary business knowledge, regulated data, model behavior, or results of significant engineering and compute investment.
+AI システムは、AI ライフサイクル全体を通して収集、保存、変換、移動、キャッシュ、再利用される高価値データおよび派生アーティファクトに依存しています。これらの資産には、機密性の高い顧客情報、企業秘密、規制対象データ、モデルの動作、あるいは多大なエンジニアリングおよびコンピューティング投資の結果が含まれている可能性があります。
 
-The risk is broader than model theft. AI data exposure can reveal training sources, user activity, sensitive information, proprietary methods, or model behavior. Modified data or artifacts can poison downstream training, fine-tuning, evaluation, or deployment. Though mechanics may resemble ordinary data exfiltration or tampering, the impact is AI-specific because these assets can be reused, reconstructed, or silently influence future systems.
+リスクはモデルの盗難にとどまりません。AI データの漏洩は、学習ソース、ユーザーのアクティビティ、機密情報、プロプライエタリな手法、またはモデルの動作を明らかにする可能性があります。改ざんされたデータやアーティファクトは、下流の学習、微調整、評価、またはデプロイメントに悪影響を及ぼす可能性があります。その手口は通常のデータ漏洩や改ざんと似ているかもしれませんが、これらの資産は再利用、再構築、あるいは将来のシステムに密かに影響を与える可能性があるため、その影響は AI 特有のものです。
 
-This risk emerges when AI data and artifacts are stored, transferred, backed up, cached, mounted, or loaded into runtime environments without strong access controls, encryption, tenant isolation, integrity validation, lifecycle management, and auditability. In AI infrastructure, this includes datasets, object stores, model registries, experiment systems, local caches, backups, and high-performance or distributed storage systems.
+このリスクは、AI データおよびアーティファクトが、強力なアクセス制御、暗号化、テナント分離、完全性検証、ライフサイクル管理、および監査可能性なしに、ランタイム環境に保存、転送、バックアップ、キャッシュ、マウント、またはロードされる場合に発生します。 AI インフラストラクチャにおいては、データセット、オブジェクト ストア、モデル レジストリ、実験システム、ローカル キャッシュ、バックアップ、高性能ストレージ システム、分散ストレージ システムなどが含まれます。
 
-If these paths are weakly isolated, over-permissioned, unaudited, or poorly cleaned between workloads or tenants, a compromised identity, compute node, tenant workload, notebook, data pipeline, storage client, registry, or deployment system can turn an initial foothold into long-term loss of confidentiality, integrity, provenance, and control.
+これらの経路が脆弱な分離状態であったり、過剰な権限設定がなされていたり、監査が行われていなかったり、ワークロード間やテナント間で適切にクリーンアップされていなかったりすると、アイデンティティ、計算ノード、テナント ワークロード、ノートブック、データ パイプライン、ストレージ クライアント、レジストリ、またはデプロイメント システムが侵害された場合、最初の侵入が機密性、完全性、出所、および管理策の長期的な喪失につながる可能性があります。
 
-## Impact and Failure Modes
+## 影響および障害モード
 
-### Unprotected model storage and backups
+### 保護されていないモデル ストレージとバックアップ
 
-Model weights, checkpoints, or packaged model files in shared file systems, object stores, snapshots, or backup locations can be copied by anyone with read access. Secondary storage locations frequently receive weaker controls than primary model repositories.
+共有ファイル システム、オブジェクト ストア、スナップショット、またはバックアップ場所に保存されているモデルの重み、チェックポイント、またはパッケージ化されたモデル ファイルは、読み取りアクセス権を持つユーザーであれば誰でもコピーできます。セカンダリ ストレージの場所は、プライマリ モデル リポジトリよりも制御が弱い場合が多いです。
 
-### Overbroad model registry or artifact-store access
+### モデル レジストリまたはアーティファクト ストアへの過度に広範なアクセス
 
-Model registries and artifact stores can hold approved production models, deployment metadata, adapters, tokenizer files, evaluation outputs, and packaged artifacts. Weak authorization or broad service-account permissions may allow unauthorized users or workloads to download or modify valuable assets.
+モデル レジストリとアーティファクト ストアには、承認済みの本番モデル、デプロイメント メタデータ、アダプタ、トークナイザー ファイル、評価出力、およびパッケージ化されたアーティファクトが格納されます。認可が不十分であったり、サービス アカウントの権限が広すぎると、不正なユーザーやワークロードが貴重な資産をダウンロードまたは変更する可能性があります。
 
-### Multi-tenant AI storage exposure
+### マルチ テナント AI ストレージの意図せぬ公開
 
-High-performance AI storage platforms often host filesystems for multiple tenants or workloads on the same cluster. If client authentication is disabled, network reachability alone can be enough for a compromised host or malicious tenant to mount filesystems outside its workspace, exposing other tenants' datasets, model weights, checkpoints, and training outputs, while allowing silent modification of training data or checkpoints.
+高性能 AI ストレージ プラットフォームでは、多くの場合、同じクラスタ上で複数のテナントまたはワークロードのファイル システムがホストされています。クライアント認証が無効になっている場合、ネットワーク接続さえあれば、侵害されたホストまたは悪意のあるテナントがワークスペース外のファイル システムをマウントし、他のテナントのデータセット、モデルの重み、チェックポイント、および学習出力を公開できる可能性があります。また、学習データやチェックポイントを密かに変更することも可能です。
 
-### Exposure to privileged infrastructure operators
+### 特権を持つインフラストラクチャ運用者への意図せぬ公開
 
-When models or datasets run on third-party GPU infrastructure, provider operators or platform administrators may access model artifacts, host memory, node storage, logs, or deployment paths depending on the platform trust boundary.
+モデルやデータセットがサードパーティの GPU インフラストラクチャ上で実行される場合、プロバイダー運用者やプラットフォーム管理者は、プラットフォームの信頼境界に応じて、モデル アーティファクト、ホスト メモリ、ノード ストレージ、ログ、またはデプロイメント パスにアクセスできる可能性があります。
 
-### Detection blindness to model artifact movement
+### モデル アーティファクトの移動に対する検出の盲点
 
-Traditional DLP and storage monitoring may not classify files such as .pt, .pth, .safetensors, .onnx, or .h5 as sensitive IP by default, allowing large transfers to blend into routine deployment, backup, or storage activity.
+従来の DLP やストレージ監視では、.pt、.pth、.safetensors、.onnx、.h5 などのファイルをデフォルトでは機密 IP として分類しないため、大規模な転送が通常のデプロイメント、バックアップ、またはストレージ アクティビティに紛れ込んでしまう可能性があります。
 
-### Storage substrates left unencrypted or unaudited
+### 暗号化されていない、または監査されていないストレージ基盤
 
-AI storage platforms generally support encryption at rest, per-filesystem audit logging, and managed TLS on the storage management plane, but these are not always enabled or correctly configured. Where they aren't, exfiltration can leave no forensic trail, decommissioned media may remain readable, and the management API can be intercepted or impersonated by an attacker on the storage network.
+AI ストレージ プラットフォームは一般的に、保存時の暗号化、ファイル システムごとの監査ログ、およびストレージ管理プレーンにおけるマネージド TLS をサポートしていますが、これらが常に有効化されている、または正しく設定されているとは限りません。これらが有効になっていない場合、データの不正持ち出しが発生してもフォレンジック痕跡が残らず、廃止されたメディアが読み取り可能な状態のままになる可能性があり、ストレージ ネットワーク上で攻撃者が管理 API を傍受したり、なりすましたりする可能性があります。
 
-## Prevention and Mitigation Strategies
+## 予防および軽減戦略
 
-### For neocloud providers and data center operators
+### ネオクラウド プロバイダーおよびデータセンター事業者向け
 
-1. **Enforce authentication and tenant isolation at the storage layer:** Require client authentication for all filesystem mounts and storage protocols on AI storage platforms. Enforce tenant separation at the storage layer itself, not only in the scheduler or model registry. Restrict storage-network reachability only to approved hosts.
+1. **ストレージ層での認証とテナント分離の強制:** AI ストレージ プラットフォーム上のすべてのファイル システム マウントとストレージ プロトコルにおいて、クライアント認証を必須とします。テナント分離は、スケジューラやモデル レジストリだけでなく、ストレージ層自体で強制します。ストレージ ネットワークへのアクセスは、承認されたホストのみに制限します。
+2. **ストレージ基盤の暗号化と監査:** モデル アーティファクトと学習データを保持するクラスターでは、保存データの暗号化を有効にします。影響度の高いイベント（マウント、削除、権限変更、スナップショット、管理操作）は、ストレージ管理者がアクセスまたは変更できない独立したシステムにログを記録します。読み取りごとの完全なログ記録は大規模環境では非現実的な場合が多いため、最も機密性の高いファイル システムに対してのみ、詳細なアクセス ログを記録します。
+3. **テナント間の一時コピーとキャッシュ コピーのクリーンアップ:** 学習ノードとサービング ノードにおけるモデル アーティファクトの保持期間を制限し、テナント間またはジョブ間でノード ローカル キャッシュをクリアし、スナップショットとバックアップがプライマリ リポジトリと同じアクセス制御を継承するようにします。
+4. **テナント アーティファクトへの特権インフラストラクチャ アクセスの制限:** オペレーター、管理者、およびサービス アカウントによるモデル アーティファクト、ホスト メモリ、ノード ストレージ、およびデプロイメント パスへのアクセスを制限します。モデルの取得またはデプロイが可能なシステムには、有効期限の短い資格情報、スコープ付きワークロード アイデンティティ、および職務分掌を使用します。
 
-2. **Encrypt and audit the storage substrate:** Enable encryption at rest on clusters holding model artifacts and training data. Log high-impact events (mounts, deletes, permission changes, snapshots, administrative actions) to an independent system the storage administrator cannot reach or modify. Reserve detailed access logging for the most sensitive filesystems since full per-read logging is often impractical at scale.
+### プロバイダーを評価中の顧客向け
 
-3. **Clean temporary and cached copies between tenants:** Limit retention of model artifacts on training and serving nodes, clear node-local caches between tenants or jobs, and ensure snapshots and backups inherit the same access controls as primary repositories.
+1. **モデル アーティファクトを高価値資産として管理:** 重み、チェックポイント、アダプタ、データセット、トークナイザー ファイル、パッケージ ファイル、スナップショット、バックアップ、キャッシュ コピーを追跡します。それぞれの存在場所、アクセス権限を持つユーザー、移動またはデプロイ可能なシステムを把握します。
+2. **モデル ストレージとレジストリへの最小権限の適用:** リポジトリ、オブジェクト ストア、ファイル システム、バックアップ場所、レジストリに対して、読み取り、エクスポート、承認、削除、デプロイといったアーティファクトに対する個別の権限を設定し、きめ細かなアクセス制御を適用します。
+3. **影響の大きい操作には承認と監査を必須化:** ダウンロード、エクスポート、権限変更、モデルの昇格、バックアップ復元、境界を越えた転送は、改ざん防止機能を持つ記録を生成し、本番環境または開発中のモデルに影響を与える可能性のある操作については承認を必須とします。
+4. **サービング前における完了したモデルへの署名と検証:** 環境で学習したモデルがリリース承認されたら、モデルを保存するシステムとは別のアイデンティティを使用して、そのファイルのダイジェストをマニフェストに署名します。提供を開始する前に、署名とすべてのファイルをマニフェストと照合して検証し、署名がない場合、またはファイルが欠落、変更、もしくはリストにない場合は、マニフェストの公開をブロックします。
+5. **異常なアーティファクトの移動の監視:** 大量ダウンロード、予期しないコピー、新しい宛先への転送、およびモデルのファイル タイプ（.pt、.pth、.safetensors、.onnx、.h5）の大規模な移動についてアラートを設定します。これらのファイルは、従来の DLP ではデフォルトでは機密情報として分類されない場合があります。
+6. **モデルの基盤となるストレージのプロバイダーによる保護方法の確認:** モデルがサードパーティのインフラストラクチャ上で実行される場合、ストレージ層はワークロード内から完全には見えません。プロバイダーがクライアント認証を要求しているか、ストレージ層でテナントを分離しているか、保存時に暗号化しているか、ストレージ アクセスを監査しているかを確認します。回答できないプロバイダーは、残存リスクを抱えているとみなす必要があります。
 
-4. **Limit privileged infrastructure access to tenant artifacts:** Restrict operator, administrator, and service-account access to model artifacts, host memory, node storage, and deployment paths. Use short-lived credentials, scoped workload identities, and separation of duties for systems that can retrieve or deploy models.
+## 攻撃シナリオ
 
-### For customers
+### セキュリティが確保されていないバックアップを介したデータ不正持ち出し
 
-1. **Inventory model artifacts as high-value assets:** Track weights, checkpoints, adapters, datasets, tokenizer files, packaged files, snapshots, backups, and cached copies. Know where each exists, who can access it, and which systems can move or deploy it.
+攻撃者は、プライマリ モデル リポジトリと同じアクセス制御が適用されていないバックアップ、スナップショット、またはミラーの場所に存在するモデル チェックポイントを探索して発見します。多くのセキュリティ プログラムはソースコードや従来の機密データに重点を置いているため、セカンダリ ストレージにあるモデル アーティファクトは適切に管理されていなかったり、監視が不十分であったりする可能性があります。大量のモデル ファイルの外部転送は、通常のバックアップやレプリケーションのアクティビティに紛れ込み、モデル アーティファクトの移動が明示的に監視されていない限り、検出されない可能性があります。
 
-2. **Enforce least privilege on your model storage and registries:** Apply granular access controls to repositories, object stores, file systems, backup locations, and registries, with separate permissions for reading, exporting, approving, deleting, and deploying artifacts.
+### デプロイメント サービス アカウントの侵害
 
-3. **Require approval and audit for high-impact actions:** Downloads, exports, permission changes, model promotions, backup restores, and cross-boundary transfers should generate tamper-resistant records and require approval where they could expose production or frontier models.
+攻撃者は、モデル デプロイメント パイプラインで使用されるサービス アカウントを侵害します。このアカウントは、レジストリから承認済みのモデル ファイルを取得し、サービス提供インフラストラクチャにコピーする権限を持っています。攻撃者は、同じ信頼できるパスを使用して、承認された環境外からモデルの重みをダウンロードします。このアクティビティは通常のデプロイメント トラフィックに似ているため、モデル アーティファクトの移動が明示的に監視されていない限り、防御側は盗難に気づかない可能性があります。
 
-4. **Sign and verify finished models before serving:** When a model trained in your environment is approved for release, sign a manifest of its file digests using an identity separate from the systems that store the model. Before promoting it to serving, verify the signature and every file against the manifest, and block promotion if the signature is missing or any file is missing, changed, or unlisted.
+### 認証されていない AI ストレージを介したテナント間モデル盗難
 
-5. **Monitor for unusual artifact movement:** Alert on bulk downloads, unexpected copies, transfers to new destinations, and large movements of model file types (.pt, .pth, .safetensors, .onnx, .h5), which traditional DLP may not classify as sensitive by default.
+ネオクラウド GPU プロバイダーの顧客は、共有高性能 AI ストレージ クラスター（Weka、VAST Data、DDN、Lustre、BeeGFS、CephFS など）に接続されたコンピューティング ノードにアクセスできます。このクラスターは複数のテナントのファイル システムをホストしていますが、ファイル システムのクライアント認証は無効になっているか、または制限が緩く設定されています。顧客は自身のノードから別のテナントのファイル　システムをマウントし、モデルの重み、チェックポイント、データセット、学習出力をコピーします。このファイル システムではアクセス ログが有効になっていないため、プロバイダーはどのファイルがアクセスまたはコピーされたかの記録をほとんど保持できません。書き込みアクセスも許可されている場合、同じパスを使用して学習データやチェックポイントを改ざんすることが可能です。これらのプラットフォームはクライアント認証、ストレージ層のテナント分離、監査ログをサポートしていますが、これらの制御が無効になっているか設定されていないデプロイメントでリスクが集中します。
 
-6. **Ask how the provider protects the storage beneath your models:** When models run on third-party infrastructure, the storage layer isn't fully visible from inside your workload. Ask whether the provider requires client authentication, separates tenants at the storage layer, encrypts at rest, and audits storage access. Treat a provider that cannot answer as carrying residual risk.
+### GPU サービング ノードに残されたモデル キャッシュ
 
-## Attack Scenarios
+サービング ノードは、起動時間を短縮するために、モデル ファイルのローカル コピーを保持します。ワークロードが削除または再割り当てされた後も、キャッシュされたファイルはディスク上、あるいは他のプロセスから読み取り可能な場所に残ります。侵害されたワークロードや、それ以降のテナントが、残されたキャッシュにアクセスし、本来のサービング環境の外で利用されることを意図していなかったモデル アーティファクトをコピーしてしまいます。
 
-### Exfiltration via Unsecured Backup
-
-An attacker discovers model checkpoints in backup, snapshot, or mirror locations that don't enforce the same access controls as the primary model repository. Because many security programs focus on source code and traditional sensitive data, model artifacts in secondary storage may be poorly inventoried or insufficiently monitored. Large outbound transfers of model files can blend into normal backup or replication activity and may not be flagged unless model artifact movement is explicitly monitored.
-
-### Compromised Deployment Service Account
-
-An attacker compromises a service account used by a model deployment pipeline. The account is allowed to pull approved model files from a registry and copy them to serving infrastructure. The attacker uses the same trusted path to download model weights outside the approved environment. Because the activity resembles normal deployment traffic, defenders may not notice the theft unless model artifact movement is explicitly monitored.
-
-### Cross-Tenant Model Theft Through Unauthenticated AI Storage
-
-A customer of a neocloud GPU provider gets access to a compute node connected to a shared high-performance AI storage cluster (such as Weka, VAST Data, DDN, Lustre, BeeGFS, CephFS, or similar). The cluster hosts filesystems for multiple tenants, but filesystem client authentication is disabled or left permissive. From their node, the customer mounts another tenant's filesystem and copies model weights, checkpoints, datasets, and training outputs. Because access logging isn't enabled on that filesystem, the provider has limited record of which files were accessed or copied. If write access is also permissive, the same path can be used to tamper with training data or checkpoints. These platforms support client authentication, storage-layer tenant isolation, and audit logging, so the exposure concentrates in deployments where those controls are off or unconfigured.
-
-### Model Cache Left on a GPU Serving Node
-
-A serving node keeps local model file copies to reduce startup time. After a workload is removed or reassigned, cached files remain on disk or in a location readable by another process. A compromised workload or later tenant accesses the leftover cache and copies model artifacts that were never meant to be available outside the original serving environment.
-
-## References
+## 参考文献
 
 - **MITRE ATLAS.** MITRE. Adversarial threat landscape for AI systems. https://atlas.mitre.org/
 - **NIST AI Risk Management Framework.** NIST. Framework for managing AI-related risks. https://www.nist.gov/itl/ai-risk-management-framework

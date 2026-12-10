@@ -4,45 +4,45 @@
 |---|---|---|---|
 | **中（Medium）** | 中（Medium） | 中（Medium） | 低（Low） |
 
-## Definition
+## 定義
 
-This risk addresses situations where data centers and AI infrastructure remain exposed to known vulnerabilities due to some providers receiving no advance notice before public disclosure, while others patch inconsistently or too slowly. In GPU environments, this creates exploitable windows between disclosure and remediation, worsened by disruptive update procedures, firmware complexity, and version drift across large fleets.
+このリスクは、一部のプロバイダーが公開前に事前通知を受けていなかったり、パッチの適用が一貫性がなかったり遅すぎたりするために、データセンターと AI インフラストラクチャが既知の脆弱性にさらされたままになっている状況に対応します。 GPU 環境では、これにより開示と修復の間に悪用可能なウィンドウが作成され、破壊的な更新手順、ファームウェアの複雑さ、大規模なフリート間のバージョンのずれによってさらに悪化します。
 
-## Description
+## 解説
 
-Patch deployment speed varies widely among neocloud providers. Some receive earlier notice through coordinated disclosure, OEM, or vendor-partner channels, while others only learn of issues when public bulletins or CVEs are released. Providers lacking advance coordination face a zero-notice exposure window where a vulnerability is public before their fleet is patched.
+ネオクラウド プロバイダー間では、パッチのデプロイメント速度に大きなばらつきがあります。一部のプロバイダーは、情報共有、OEM、またはベンダー パートナーチャネルを通じて早期に情報を受け取ることができますが、他のプロバイダーは、公開されたセキュリティ情報や CVE が公開されるまで問題を知ることができません。事前の連携が取れていないプロバイダーは、脆弱性が公になった後に自社のシステムにパッチが適用されるという、情報公開ゼロのリスクに直面します。
 
-Recent NVIDIA Container Toolkit vulnerabilities illustrate the problem. Publicly disclosed issues like CVE-2024-0132 and CVE-2025-23266 demonstrated that vulnerabilities in core GPU container infrastructure can enable privilege escalation or container escape on affected systems. Once technical details or public exploit guidance become available, the exploitation barrier drops sharply for any provider still running vulnerable toolkit versions.
+最近の NVIDIA Container Toolkit の脆弱性は、この問題を如実に示しています。CVE-2024-0132 や CVE-2025-23266 といった公開された脆弱性は、コア GPU コンテナ インフラストラクチャの脆弱性によって、影響を受けるシステム上で権限昇格やコンテナからの脱出が可能になることを示しました。技術的な詳細情報や公開されたエクスプロイト ガイダンスが利用可能になると、脆弱なバージョンのツールキットを使用しているプロバイダーにとって、エクスプロイトのハードルは大幅に低下します。
 
-Even when fixes exist, GPU environments create strong incentives to delay deployment. Driver and toolkit updates can require node drains and job disruption. Firmware updates are operationally harder and often treated as risky maintenance. Over time, this causes version fragmentation across large fleets, where some nodes update quickly while others continue running older, vulnerable software. Without clear remediation targets, customer visibility, and version enforcement, exposed nodes can persist long after fixes are available.
+修正プログラムが存在する場合でも、GPU 環境ではデプロイメントを遅らせる強い動機が存在します。ドライバやツールキットのアップデートには、ノードの停止やジョブの中断が必要となる場合があります。ファームウェアの更新は運用が難しく、リスクの高いメンテナンスとみなされることがよくあります。時間の経過とともに、これは大規模なシステム群全体でバージョン断片化を引き起こします。一部のノードは迅速に更新される一方で、他のノードは古い脆弱なソフトウェアを使い続けることになります。明確な修復目標、顧客への情報提供、およびバージョン管理の徹底がなければ、脆弱性のあるノードは修正プログラムが利用可能になった後も長期間にわたって存続する可能性があります。
 
-> **See also:** [Risk 05: AI Infrastructure Supply Chain Compromise](Risk-05-AI-Infrastructure-Supply-Chain-Compromise.md) for dependency-level risks that intersect with patch velocity.
+> **関連項目:** [リスク 05: AI インフラストラクチャ サプライチェーンの侵害](Risk-05-AI-Infrastructure-Supply-Chain-Compromise.md) を参照してください。パッチ適用速度と関連する依存関係レベルのリスクについて説明しています。
 
-## Impact / Examples
+## 影響および障害モード
 
-### Zero-notice exposure after public disclosure
+### 事前通知なしの公開による無防備な状態リスク
 
-Providers without advance notice or pre-coordinated mitigation guidance may be exposed from the moment a vulnerability becomes public.
+事前通知や調整済みの軽減ガイダンスがないプロバイダーは、脆弱性が公開された瞬間からリスクにさらされる可能性があります。
 
-### Public exploit guidance lowers the cost of attack
+### 公開されたエクスプロイト ガイダンスによる攻撃コストの低下
 
-Once CVEs, advisories, technical writeups, or proof-of-concept techniques are published, attackers can target unpatched GPU environments with less effort.
+CVE、アドバイザリ、技術解説、概念実証手法などが公開されると、攻撃者はパッチ未適用の GPU 環境をより少ない労力で標的にできるようになります。
 
-### Workload disruption encourages patch deferral
+### ワークロードの中断によるパッチ適用の延期
 
-Providers may delay driver, toolkit, or runtime updates because patching interrupts active training and inference jobs.
+プロバイダーは、パッチ適用によってアクティブな学習や推論ジョブが中断されるため、ドライバ、ツールキット、ランタイムの更新を遅らせる可能性があります。
 
-### Firmware and low-level component updates are avoided or postponed
+### ファームウェアおよび低レベル コンポーネントの更新の回避または延期
 
-Operational complexity, maintenance windows, and fear of service impact can leave BMC, BIOS/UEFI, NIC, GPU, storage, or platform firmware unpatched for long periods.
+運用上の複雑さ、メンテナンス期間、サービスへの影響への懸念から、BMC、BIOS/UEFI、NIC、GPU、ストレージ、プラットフォームのファームウェアが長期間パッチ未適用のままになることがあります。
 
-### Fleet version drift creates a persistent attack surface
+### フリート バージョンのずれによる持続的な攻撃対象領域の発生
 
-Heterogeneous versions across large clusters can leave a subset of nodes vulnerable even after patches are available.
+大規模クラスター全体でバージョンが混在している場合、パッチが利用可能になった後でも、一部のノードが脆弱なままになる可能性があります。
 
-## Prevention and Mitigation Strategies
+## 予防および軽減戦略
 
-### For neocloud providers and data center operators
+### ネオクラウド プロバイダーおよびデータセンター事業者向け
 
 1. **Establish internal patch SLAs by severity:** Define concrete remediation targets for critical, high, and medium vulnerabilities, and treat GPU container runtimes, drivers, firmware, and orchestration components as security-critical assets.
 
@@ -58,7 +58,7 @@ Heterogeneous versions across large clusters can leave a subset of nodes vulnera
 
 7. **Include remediation expectations in provider agreements:** Where contractually possible, define expected timelines for patching critical vulnerabilities and communicating material exposure.
 
-### For customers and teams running their own GPU stack
+### 独自の GPU スタックを運用している顧客およびチーム向け
 
 Part of this risk is the provider's to manage, but on most offerings you run your own container toolkit, drivers, and images, so that part is yours to patch.
 
@@ -72,7 +72,7 @@ Part of this risk is the provider's to manage, but on most offerings you run you
 
 5. **Run vulnerability scans:** Scan all systems regularly for known vulnerabilities and send the report to owners and to providers. Establish a policy that critical vulnerabilities need to be fixed in 7 days, high ones in 14 days, and systems running with critical vulnerabilities after the patch window will be taken off the network.
 
-## Attack Scenarios
+## 攻撃シナリオ
 
 ### Mass Exploitation During the Disclosure Window
 
@@ -82,7 +82,7 @@ A critical container-runtime vulnerability is publicly disclosed with enough tec
 
 An attacker targets a large GPU cluster knowing that version inconsistency is common. They probe for nodes running older runtime or toolkit versions and focus exploitation on that smaller vulnerable subset. Because the provider lacks strong version enforcement, a minority of nodes remains exploitable long after patches were released.
 
-## References
+## 参考文献
 
 - **CVE-2024-0132.** NVIDIA Container Toolkit container escape (CVSS 9.0). https://nvd.nist.gov/vuln/detail/CVE-2024-0132
 - **NVIDIA Container Toolkit Security Advisories.** NVIDIA. Toolkit vulnerability disclosures and fixes. https://github.com/NVIDIA/nvidia-container-toolkit/security/
