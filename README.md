@@ -4,9 +4,9 @@ OWASP が発行した生成 AI セキュリティに関するホワイト ペー
 
 <div align="center">
 
-| #（作成が古い順） | 名称 | 概要 | 原典へのリンク（外部） | 独自日本語訳へのリンク（本リポジトリ内） |
+| #（作成が古い順） | 名称 | 概要 | 原典（外部リンク） | 独自日本語訳へのリンク（本リポジトリ内） |
 | ----- | ----- | ----- | ----- | ----- |
-| (1) | **GenAI Red Teaming Guide** | 生成 AI に対するレッド チーミングに関するガイド v1.0 | [👉️外部リンク](https://genai.owasp.org/resource/genai-red-teaming-guide/) | [genai-red-teaming-guide](https://github.com/dsk-imgw/owasp-genai-security-ja/tree/main/genai-red-teaming-guide) |
+| (1) | **GenAI Red Teaming Guide** | 生成 AI に対するレッド チーミングに関するガイド v1.0 | [👉️外部リンク](https://genai.owasp.org/resource/genai-red-teaming-guide/) | https://github.com/dsk-imgw/owasp-genai-security-ja/tree/main/genai-red-teaming-guide |
 | (2) | **Agentic AI – Threats and Mitigations** |  エージェント型 AI の脅威と軽減策に関するガイダンス v1.0 | [👉️外部リンク](https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/) | https://github.com/dsk-imgw/owasp-genai-security-ja/tree/main/agentic-ai-threat-and-mitigations |
 | (3) | **A Guide To Preparing and Responding To Deepfake Events** | ディープフェイクへの準備と対応に関するガイド v1.0 | [👉️外部リンク](https://genai.owasp.org/resource/guide-for-preparing-and-responding-to-deepfake-events/) | https://github.com/dsk-imgw/owasp-genai-security-ja/tree/main/a-guide-to-preparing-and-responding-to-deepfake-events |
 | (4) | **AIMA - AI Maturity Assessment** | AI 成熟度モデル評価 v1.0| [👉️外部リンク](https://github.com/OWASP/www-project-ai-maturity-assessment) | https://github.com/dsk-imgw/owasp-genai-security-ja/tree/main/ai-maturity-assessment |
