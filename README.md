@@ -24,6 +24,7 @@ OWASP が発行した生成 AI セキュリティに関するホワイト ペー
 | (16) | **GenAI Red Teaming Manual v1.0** | 生成 AI レッド チーミング マニュアル v1.0 | [👉️外部リンク](https://genai.owasp.org/resource/genai-red-teaming-manual-version-1-0/) | https://github.com/dsk-imgw/owasp-genai-security-ja/tree/main/genai-red-teaming-manual |
 | (17) | **LLM Exploit Generation Phase 2** | 実環境のサイバーセキュリティ検証ターゲットに対して「人間が誘導する LLM」と「自律型 AI エージェント」を比較し、攻撃支援の実態と防御・検知の知見をまとめたガイド | [👉️外部リンク](https://genai.owasp.org/resource/llm-exploit-generation-guide-2-0/) | https://github.com/dsk-imgw/owasp-genai-security-ja/tree/main/llm-exploit-generation-phase2 |
 | (18) | **Top 10 Neocloud and AI Data Center Security Risks** | 実 GPU クラウドや AI データセンター、その基盤となる計算インフラにおけるセキュリティ リスク Top 10 | [👉️外部リンク](https://owasp.org/projects/top-10-neocloud-and-ai-data-center-security-risks) | https://github.com/dsk-imgw/owasp-genai-security-ja/tree/main/top10-for-neocloud-and-ai-data-center-security |
+| (19) | **Securing Agentic Applications v2** | エージェント型 AI システムの設計、開発、デプロイ、およびセキュア化に関する、実践的かつ実行可能なガイダンス | [👉️外部リンク](https://genai.owasp.org/resource/securing-agentic-applications-v2/) | https://github.com/dsk-imgw/owasp-genai-security-ja/tree/main/securing-agentic-applications-v2/ |
 
 </div>
 
